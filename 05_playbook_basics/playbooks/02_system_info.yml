@@ -1,0 +1,15 @@
+---
+# 모든 호스트의 시스템 정보를 수집하여 출력
+- name: 시스템 정보 수집
+  hosts: all
+
+  tasks:
+    - name: OS 정보 출력
+      debug:
+        msg: |
+          호스트명: {{ inventory_hostname }}
+          OS: {{ ansible_facts["distribution"] }} {{ ansible_facts["distribution_version"] }}
+          커널: {{ ansible_facts["kernel"] }}
+          아키텍처: {{ ansible_facts["architecture"] }}
+          CPU 코어: {{ ansible_facts["processor_cores"] }}
+          메모리: {{ ansible_facts["memtotal_mb"] }} MB

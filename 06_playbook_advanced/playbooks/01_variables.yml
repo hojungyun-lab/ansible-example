@@ -1,0 +1,30 @@
+---
+# 변수 사용 방법 실습
+- name: 변수 실습
+  hosts: all
+
+  vars:
+    greeting: "안녕하세요"
+    app_name: myapp
+    app_port: 8080
+
+  tasks:
+    - name: Playbook 변수 출력
+      debug:
+        msg: "{{ greeting }}! 앱 이름: {{ app_name }}, 포트: {{ app_port }}"
+
+    - name: group_vars 변수 출력
+      debug:
+        msg: "환경: {{ env }}, NTP: {{ ntp_server }}"
+
+    - name: Facts 변수 출력
+      debug:
+        msg: "호스트: {{ ansible_facts['hostname'] }}, OS: {{ ansible_facts['distribution'] }}"
+
+    - name: 변수 연산
+      debug:
+        msg: "포트 + 1 = {{ app_port + 1 }}"
+
+    - name: 기본값 사용
+      debug:
+        msg: "{{ undefined_var | default('기본값입니다') }}"

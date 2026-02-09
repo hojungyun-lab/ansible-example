@@ -1,0 +1,2 @@
+nginx_server_name: web1.example.com
+server_role: primary_web

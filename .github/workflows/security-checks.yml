@@ -1,0 +1,88 @@
+# Ansible 보안 검사 워크플로우 (무료)
+#
+# PR/Push 시 자동으로 보안 관련 검사를 수행합니다:
+#   1. ansible-lint: Playbook 품질/보안 규칙 검사
+#   2. YAML 문법 검증
+#   3. gitleaks: 시크릿 유출 탐지
+
+name: Security Checks
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ──────────────────────────────────────────
+  # Job 1: Ansible Lint (보안 규칙 포함)
+  # ──────────────────────────────────────────
+  ansible-lint:
+    name: Ansible Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install ansible ansible-lint yamllint
+
+      - name: Run yamllint
+        run: |
+          yamllint -d relaxed . || true
+
+      - name: Run ansible-lint
+        run: |
+          ansible-lint --exclude .github/ --force-color || true
+
+  # ──────────────────────────────────────────
+  # Job 2: YAML Syntax Check
+  # ──────────────────────────────────────────
+  syntax-check:
+    name: YAML Syntax Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Ansible
+        run: pip install ansible
+
+      - name: Syntax check all playbooks
+        run: |
+          echo "🔍 Checking playbook syntax..."
+          find . -name "*.yml" -not -path "./.github/*" | while read file; do
+            if head -5 "$file" | grep -q "hosts:"; then
+              echo "  Checking: $file"
+              ansible-playbook "$file" --syntax-check 2>/dev/null || echo "  ⚠️  Syntax issue: $file"
+            fi
+          done
+          echo "✅ Syntax check complete"
+
+  # ──────────────────────────────────────────
+  # Job 3: Secret 유출 탐지 (gitleaks)
+  # ──────────────────────────────────────────
+  secrets-scan:
+    name: Secret Scanning (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

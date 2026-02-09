@@ -1,0 +1,42 @@
+---
+# Vault 실습 - 암호화된 변수를 사용하는 Playbook
+# 실행: ansible-playbook playbooks/vault_example.yml --ask-vault-pass
+- name: Vault 변수 활용 실습
+  hosts: all
+
+  tasks:
+    - name: 일반 변수 출력
+      debug:
+        msg: "앱 이름: {{ app_name }}, 환경: {{ app_env }}"
+
+    - name: 민감한 변수 활용 (값은 마스킹)
+      debug:
+        msg: "DB 사용자: {{ db_user }} (비밀번호 길이: {{ db_password | length }})"
+
+    - name: 설정 파일에 민감 정보 배포
+      copy:
+        content: |
+          APP_NAME={{ app_name }}
+          APP_ENV={{ app_env }}
+          DB_USER={{ db_user }}
+          DB_PASSWORD={{ db_password }}
+          API_KEY={{ api_key }}
+        dest: /tmp/app.env
+        mode: '0600'
+      become: yes
+
+    - name: 배포된 파일 확인
+      command: cat /tmp/app.env
+      register: env_content
+      changed_when: false
+      become: yes
+
+    - name: 파일 내용 출력
+      debug:
+        msg: "{{ env_content.stdout_lines }}"
+
+    - name: 민감 파일 정리
+      file:
+        path: /tmp/app.env
+        state: absent
+      become: yes

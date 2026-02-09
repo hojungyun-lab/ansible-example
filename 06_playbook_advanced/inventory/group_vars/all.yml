@@ -1,0 +1,11 @@
+ansible_python_interpreter: /usr/bin/python3
+ntp_server: time.google.com
+env: development
+
+common_packages:
+  - vim
+  - curl
+  - wget
+  - htop
+  - tree
+  - git

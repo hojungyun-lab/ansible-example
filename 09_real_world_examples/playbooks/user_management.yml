@@ -1,0 +1,60 @@
+---
+# 실무 예제: 사용자 계정 일괄 관리
+- name: 사용자 계정 관리
+  hosts: all
+  become: yes
+
+  vars:
+    ops_users:
+      - { name: deploy, uid: 2001, groups: "sudo", comment: "배포 계정" }
+      - { name: monitor, uid: 2002, groups: "users", comment: "모니터링 계정" }
+
+    dev_users:
+      - { name: dev1, uid: 3001, groups: "users", comment: "개발자 1" }
+      - { name: dev2, uid: 3002, groups: "users", comment: "개발자 2" }
+
+    removed_users:
+      - olduser1
+      - olduser2
+
+  tasks:
+    - name: 운영팀 사용자 생성
+      user:
+        name: "{{ item.name }}"
+        uid: "{{ item.uid }}"
+        groups: "{{ item.groups }}"
+        comment: "{{ item.comment }}"
+        shell: /bin/bash
+        create_home: yes
+        state: present
+      loop: "{{ ops_users }}"
+
+    - name: 개발팀 사용자 생성
+      user:
+        name: "{{ item.name }}"
+        uid: "{{ item.uid }}"
+        groups: "{{ item.groups }}"
+        comment: "{{ item.comment }}"
+        shell: /bin/bash
+        create_home: yes
+        state: present
+      loop: "{{ dev_users }}"
+
+    - name: 불필요한 사용자 제거
+      user:
+        name: "{{ item }}"
+        state: absent
+        remove: yes
+      loop: "{{ removed_users }}"
+      ignore_errors: yes
+
+    - name: 생성된 사용자 확인
+      command: "id {{ item.name }}"
+      loop: "{{ ops_users + dev_users }}"
+      register: user_info
+      changed_when: false
+
+    - name: 사용자 정보 출력
+      debug:
+        msg: "{{ item.stdout }}"
+      loop: "{{ user_info.results }}"

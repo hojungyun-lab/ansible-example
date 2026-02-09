@@ -1,0 +1,39 @@
+# 사용법:
+#   시작: docker compose up -d --build
+#   중지: docker compose down
+#   상태: docker compose ps
+
+services:
+  web1:
+    build: .
+    container_name: ansible-web1
+    hostname: web1
+    ports:
+      - "2221:22"
+    networks:
+      - ansible-net
+    restart: unless-stopped
+
+  web2:
+    build: .
+    container_name: ansible-web2
+    hostname: web2
+    ports:
+      - "2222:22"
+    networks:
+      - ansible-net
+    restart: unless-stopped
+
+  db1:
+    build: .
+    container_name: ansible-db1
+    hostname: db1
+    ports:
+      - "2223:22"
+    networks:
+      - ansible-net
+    restart: unless-stopped
+
+networks:
+  ansible-net:
+    driver: bridge

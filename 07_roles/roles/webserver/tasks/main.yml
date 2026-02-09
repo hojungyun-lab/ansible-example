@@ -1,0 +1,29 @@
+---
+# webserver role - 메인 작업
+- name: Nginx 설치
+  apt:
+    name: nginx
+    state: present
+    update_cache: yes
+
+- name: Nginx 설정 파일 배포
+  template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/nginx.conf
+    owner: root
+    mode: '0644'
+  notify: Restart Nginx
+
+- name: 인덱스 페이지 배포
+  copy:
+    src: index.html
+    dest: "{{ nginx_root }}/index.html"
+    owner: www-data
+    group: www-data
+    mode: '0644'
+
+- name: Nginx 서비스 시작 및 활성화
+  service:
+    name: nginx
+    state: started
+    enabled: yes

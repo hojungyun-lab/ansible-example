@@ -1,0 +1,52 @@
+---
+# Jinja2 템플릿 실습
+- name: 템플릿 실습
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: MOTD 템플릿 배포
+      template:
+        src: ../templates/motd.j2
+        dest: /etc/motd
+        owner: root
+        mode: '0644'
+
+    - name: 배포된 MOTD 확인
+      command: cat /etc/motd
+      register: motd_content
+      changed_when: false
+
+    - name: MOTD 내용 출력
+      debug:
+        msg: "{{ motd_content.stdout }}"
+
+- name: 웹서버에 Nginx 설정 배포
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Nginx 설치
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+
+    - name: Nginx 설정 템플릿 배포
+      template:
+        src: ../templates/nginx.conf.j2
+        dest: /etc/nginx/nginx.conf
+        owner: root
+        mode: '0644'
+      notify: Reload Nginx
+
+    - name: Nginx 시작
+      service:
+        name: nginx
+        state: started
+
+  handlers:
+    - name: Reload Nginx
+      service:
+        name: nginx
+        state: reloaded

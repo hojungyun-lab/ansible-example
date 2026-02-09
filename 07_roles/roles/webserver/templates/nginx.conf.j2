@@ -1,0 +1,23 @@
+worker_processes {{ nginx_worker_processes | default('auto') }};
+
+events {
+    worker_connections {{ nginx_worker_connections | default(1024) }};
+}
+
+http {
+    include       /etc/nginx/mime.types;
+    default_type  application/octet-stream;
+    sendfile        on;
+    keepalive_timeout  65;
+
+    server {
+        listen       {{ nginx_port | default(80) }};
+        server_name  {{ nginx_server_name | default('localhost') }};
+        root {{ nginx_root | default('/var/www/html') }};
+        index index.html;
+
+        location / {
+            try_files $uri $uri/ =404;
+        }
+    }
+}

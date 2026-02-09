@@ -1,0 +1,44 @@
+---
+# 반복문(loop) 실습
+- name: 반복문 실습
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: 여러 패키지 설치
+      apt:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - vim
+        - curl
+        - tree
+
+    - name: 여러 디렉토리 생성
+      file:
+        path: "/tmp/ansible_test/{{ item }}"
+        state: directory
+        mode: '0755'
+      loop:
+        - logs
+        - config
+        - data
+
+    - name: 딕셔너리 loop
+      debug:
+        msg: "이름: {{ item.name }}, 역할: {{ item.role }}"
+      loop:
+        - { name: web1, role: 웹서버 }
+        - { name: db1, role: DB서버 }
+
+    - name: 인덱스 포함 loop
+      debug:
+        msg: "{{ idx + 1 }}번째 서비스: {{ item }}"
+      loop: ["nginx", "postgresql", "redis"]
+      loop_control:
+        index_var: idx
+
+    - name: 테스트 디렉토리 정리
+      file:
+        path: /tmp/ansible_test
+        state: absent

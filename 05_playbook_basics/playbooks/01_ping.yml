@@ -1,0 +1,13 @@
+---
+# 모든 호스트에 연결 테스트를 수행하는 Playbook
+- name: 연결 테스트 Playbook
+  hosts: all
+  gather_facts: no
+
+  tasks:
+    - name: ping 테스트
+      ansible.builtin.ping:
+
+    - name: 연결 성공 메시지
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} 연결 성공!"

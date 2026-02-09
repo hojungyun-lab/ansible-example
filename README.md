@@ -56,4 +56,3 @@ ansible all -m ping
 - [Ansible 공식 문서](https://docs.ansible.com/)
 - [Ansible Galaxy](https://galaxy.ansible.com/)
 - [Jinja2 문서](https://jinja.palletsprojects.com/)
-# ansible-example

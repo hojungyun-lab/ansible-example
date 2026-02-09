@@ -1,0 +1,33 @@
+---
+# 핸들러(handler) 실습 - 설정 변경 시에만 서비스 재시작
+- name: 핸들러 실습
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Nginx 설치
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+
+    - name: 인덱스 페이지 배포
+      copy:
+        content: |
+          <h1>Hello from {{ inventory_hostname }}</h1>
+          <p>Managed by Ansible</p>
+        dest: /var/www/html/index.html
+        mode: '0644'
+      notify: Restart Nginx
+
+    - name: Nginx 서비스 시작
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+  handlers:
+    - name: Restart Nginx
+      service:
+        name: nginx
+        state: restarted

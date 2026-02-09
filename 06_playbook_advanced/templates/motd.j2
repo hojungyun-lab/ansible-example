@@ -1,0 +1,8 @@
+========================================
+  호스트: {{ ansible_facts["hostname"] }}
+  OS: {{ ansible_facts["distribution"] }} {{ ansible_facts["distribution_version"] }}
+  IP: {{ ansible_facts["default_ipv4"]["address"] | default('N/A') }}
+  역할: {{ server_role | default('general') }}
+  환경: {{ env | default('unknown') }}
+  관리: Ansible Managed
+========================================

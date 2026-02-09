@@ -1,0 +1,94 @@
+---
+# 실무 예제: 서버 보안 강화
+# ⚠️ 주의: 먼저 --check로 확인 후 실행하세요
+- name: 서버 보안 강화
+  hosts: all
+  become: yes
+
+  vars:
+    ssh_port: 22
+    allowed_ssh_users: ["ansible", "deploy"]
+
+  tasks:
+    # --- SSH 보안 강화 ---
+    - name: SSH root 로그인 비활성화
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?PermitRootLogin'
+        line: 'PermitRootLogin no'
+      notify: Restart SSH
+      tags: [ssh]
+
+    - name: SSH 빈 비밀번호 비활성화
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?PermitEmptyPasswords'
+        line: 'PermitEmptyPasswords no'
+      notify: Restart SSH
+      tags: [ssh]
+
+    - name: SSH MaxAuthTries 설정
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?MaxAuthTries'
+        line: 'MaxAuthTries 3'
+      notify: Restart SSH
+      tags: [ssh]
+
+    # --- 시스템 업데이트 ---
+    - name: 시스템 패키지 업데이트
+      apt:
+        upgrade: safe
+        update_cache: yes
+        cache_valid_time: 3600
+      tags: [updates]
+
+    # --- 불필요한 패키지 정리 ---
+    - name: 사용하지 않는 패키지 제거
+      apt:
+        autoremove: yes
+        autoclean: yes
+      tags: [cleanup]
+
+    # --- 파일 권한 확인 ---
+    - name: /etc/passwd 권한 확인
+      file:
+        path: /etc/passwd
+        owner: root
+        group: root
+        mode: '0644'
+      tags: [permissions]
+
+    - name: /etc/shadow 권한 확인
+      file:
+        path: /etc/shadow
+        owner: root
+        group: shadow
+        mode: '0640'
+      tags: [permissions]
+
+    # --- 보안 배너 설정 ---
+    - name: SSH 로그인 배너 설정
+      copy:
+        content: |
+          ======================================================
+          경고: 이 시스템은 인가된 사용자만 접근할 수 있습니다.
+          모든 활동은 모니터링되고 기록됩니다.
+          ======================================================
+        dest: /etc/issue.net
+        mode: '0644'
+      tags: [banner]
+
+    - name: SSH 배너 활성화
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?Banner'
+        line: 'Banner /etc/issue.net'
+      notify: Restart SSH
+      tags: [banner]
+
+  handlers:
+    - name: Restart SSH
+      service:
+        name: ssh
+        state: restarted

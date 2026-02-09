@@ -1,0 +1,28 @@
+---
+# 모든 호스트에 기본 패키지를 설치
+- name: 기본 패키지 설치
+  hosts: all
+  become: yes
+
+  vars:
+    packages:
+      - vim
+      - curl
+      - wget
+      - htop
+      - tree
+
+  tasks:
+    - name: apt 캐시 업데이트
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: 패키지 설치
+      apt:
+        name: "{{ packages }}"
+        state: present
+
+    - name: 설치 완료 메시지
+      debug:
+        msg: "{{ packages | length }}개 패키지 설치 완료!"

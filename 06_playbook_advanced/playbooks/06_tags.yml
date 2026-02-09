@@ -1,0 +1,44 @@
+---
+# 태그(tags) 실습 - 특정 작업만 선택 실행
+# 실행 예시:
+#   ansible-playbook playbooks/06_tags.yml --tags "info"
+#   ansible-playbook playbooks/06_tags.yml --tags "packages"
+#   ansible-playbook playbooks/06_tags.yml --skip-tags "packages"
+- name: 태그 실습
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: 시스템 정보 출력
+      debug:
+        msg: "{{ ansible_facts['hostname'] }} - {{ ansible_facts['distribution'] }}"
+      tags: [info, always_run]
+
+    - name: apt 캐시 업데이트
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+      tags: [packages, setup]
+
+    - name: vim 설치
+      apt:
+        name: vim
+        state: present
+      tags: [packages, editor]
+
+    - name: 테스트 파일 생성
+      copy:
+        content: "Tag test - {{ ansible_facts['date_time']['iso8601'] }}\n"
+        dest: /tmp/tag_test.txt
+      tags: [test, files]
+
+    - name: 테스트 파일 확인
+      command: cat /tmp/tag_test.txt
+      register: tag_result
+      changed_when: false
+      tags: [test, verify]
+
+    - name: 결과 출력
+      debug:
+        msg: "{{ tag_result.stdout }}"
+      tags: [test, verify]

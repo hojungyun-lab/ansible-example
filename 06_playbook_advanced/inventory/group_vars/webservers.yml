@@ -1,0 +1,7 @@
+nginx_port: 80
+nginx_server_name: "{{ inventory_hostname }}"
+nginx_root: /var/www/html
+server_role: webserver
+
+web_packages:
+  - nginx

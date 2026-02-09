@@ -1,0 +1,57 @@
+# GitHub CodeQL 정적 분석 워크플로우 (무료)
+#
+# 소스 코드에서 보안 취약점을 자동으로 탐지합니다.
+# 결과는 GitHub Security 탭에서 확인할 수 있습니다.
+#
+# 탐지 항목 예시:
+#   - SQL Injection
+#   - Cross-Site Scripting (XSS)
+#   - Command Injection
+#   - Path Traversal
+#   - 하드코딩된 자격 증명
+
+name: CodeQL Analysis
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # 매주 월요일 오전 9시 (KST) = 월요일 00:00 UTC
+    - cron: '0 0 * * 1'
+
+jobs:
+  analyze:
+    name: Analyze Code
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ['python']
+        # 프로젝트에 다른 언어가 추가되면 여기에 추가
+        # 지원 언어: cpp, csharp, go, java, javascript, python, ruby, swift
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          # 추가 쿼리 팩 (보안 + 품질)
+          queries: security-and-quality
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"

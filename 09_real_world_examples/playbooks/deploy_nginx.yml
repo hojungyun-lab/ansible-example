@@ -1,0 +1,58 @@
+---
+# 실무 예제: Nginx 웹서버 배포
+- name: Nginx 웹서버 배포
+  hosts: webservers
+  become: yes
+
+  vars:
+    nginx_port: 80
+    site_title: "My Ansible Site"
+
+  tasks:
+    - name: apt 캐시 업데이트
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Nginx 설치
+      apt:
+        name: nginx
+        state: present
+
+    - name: 커스텀 인덱스 페이지 배포
+      copy:
+        content: |
+          <!DOCTYPE html>
+          <html>
+          <head><title>{{ site_title }}</title></head>
+          <body>
+            <h1>{{ site_title }}</h1>
+            <p>서버: {{ inventory_hostname }}</p>
+            <p>배포 시각: {{ ansible_facts['date_time']['iso8601'] }}</p>
+          </body>
+          </html>
+        dest: /var/www/html/index.html
+        mode: '0644'
+      notify: Restart Nginx
+
+    - name: Nginx 서비스 시작 및 활성화
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: Nginx 동작 확인
+      uri:
+        url: "http://localhost:{{ nginx_port }}"
+        return_content: yes
+      register: webpage
+
+    - name: 페이지 응답 확인
+      debug:
+        msg: "HTTP {{ webpage.status }} - 페이지 정상 동작!"
+
+  handlers:
+    - name: Restart Nginx
+      service:
+        name: nginx
+        state: restarted

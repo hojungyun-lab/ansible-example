@@ -1,0 +1,6 @@
+# webserver role 기본 변수 (오버라이드 가능)
+nginx_port: 80
+nginx_server_name: localhost
+nginx_root: /var/www/html
+nginx_worker_processes: auto
+nginx_worker_connections: 1024

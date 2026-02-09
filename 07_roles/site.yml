@@ -1,0 +1,8 @@
+---
+# Role을 사용한 웹서버 배포 Playbook
+- name: 웹서버 배포 (Role 사용)
+  hosts: webservers
+  become: yes
+
+  roles:
+    - webserver

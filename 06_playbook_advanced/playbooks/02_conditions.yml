@@ -1,0 +1,39 @@
+---
+# 조건문(when) 실습
+- name: 조건문 실습
+  hosts: all
+
+  vars:
+    install_nginx: true
+    min_memory_mb: 256
+
+  tasks:
+    - name: OS 계열 확인
+      debug:
+        msg: "이 서버는 Debian 계열입니다 ({{ ansible_facts['distribution'] }})"
+      when: ansible_facts['os_family'] == "Debian"
+
+    - name: RedHat 계열인 경우
+      debug:
+        msg: "이 서버는 RedHat 계열입니다"
+      when: ansible_facts['os_family'] == "RedHat"
+
+    - name: 메모리 충분한지 확인
+      debug:
+        msg: "메모리 {{ ansible_facts['memtotal_mb'] }}MB - 충분합니다"
+      when: ansible_facts['memtotal_mb'] >= min_memory_mb
+
+    - name: 변수 조건으로 Nginx 설치
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+      become: yes
+      when: install_nginx | bool
+
+    - name: 복합 조건 (AND)
+      debug:
+        msg: "Ubuntu + Debian 계열"
+      when:
+        - ansible_facts['distribution'] == "Ubuntu"
+        - ansible_facts['os_family'] == "Debian"

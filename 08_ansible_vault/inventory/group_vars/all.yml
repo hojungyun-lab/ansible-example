@@ -1,0 +1,8 @@
+# 일반 변수
+app_name: my_secure_app
+app_env: production
+
+# 민감한 변수 (실습용 - 실제로는 ansible-vault encrypt_string으로 암호화)
+db_user: admin
+db_password: "secret123"
+api_key: "sk-1234567890abcdef"
